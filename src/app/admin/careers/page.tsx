@@ -25,7 +25,12 @@ export default function AdminCareersPage() {
 
   const saveMutation = useMutation({
     mutationFn: async (job: Partial<Job>) => {
-      const payload = { ...job, requirements: reqRaw.split("\n").map(s => s.trim()).filter(Boolean) };
+      const payload = {
+        ...job,
+        requirements: reqRaw.split("\n").map(s => s.trim()).filter(Boolean),
+        // `null` explicitly removes a previously configured range during an edit.
+        ageRequirement: job.ageRequirement ?? null,
+      };
       return withToken(t => job._id ? updateJob(job._id!, payload, t) : createJob(payload, t));
     },
     onSuccess: () => { toast.success("Job saved"); qc.invalidateQueries({ queryKey: QUERY_KEYS.admin.careers() }); qc.invalidateQueries({ queryKey: QUERY_KEYS.admin.overview() }); closeModal(); },
@@ -127,6 +132,40 @@ export default function AdminCareersPage() {
               <div className="space-y-1">
                 <label className="text-xs uppercase tracking-widest font-medium text-muted">Requirements (one per line)</label>
                 <textarea rows={5} value={reqRaw} onChange={e => setReqRaw(e.target.value)} className="w-full px-4 py-2.5 bg-card border border-card-border rounded-sm text-sm focus:outline-none resize-none" />
+              </div>
+              <div className="space-y-2">
+                <div>
+                  <label className="text-xs uppercase tracking-widest font-medium text-muted">Age Requirement <span className="normal-case tracking-normal">(optional)</span></label>
+                  <p className="text-xs text-muted mt-1">Leave both fields blank to allow applicants of any age.</p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    placeholder="Minimum age"
+                    value={j.ageRequirement?.minAge ?? ""}
+                    onChange={e => {
+                      const minAge = e.target.value === "" ? undefined : Number(e.target.value);
+                      const maxAge = j.ageRequirement?.maxAge;
+                      setField("ageRequirement", minAge == null && maxAge == null ? undefined : { minAge, maxAge });
+                    }}
+                    className="w-full px-4 py-2.5 bg-card border border-card-border rounded-sm text-sm focus:outline-none focus:border-foreground"
+                  />
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    placeholder="Maximum age"
+                    value={j.ageRequirement?.maxAge ?? ""}
+                    onChange={e => {
+                      const minAge = j.ageRequirement?.minAge;
+                      const maxAge = e.target.value === "" ? undefined : Number(e.target.value);
+                      setField("ageRequirement", minAge == null && maxAge == null ? undefined : { minAge, maxAge });
+                    }}
+                    className="w-full px-4 py-2.5 bg-card border border-card-border rounded-sm text-sm focus:outline-none focus:border-foreground"
+                  />
+                </div>
               </div>
             </div>
             <div className="p-6 border-t border-card-border bg-card flex justify-end gap-3">

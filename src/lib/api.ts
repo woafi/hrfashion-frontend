@@ -32,6 +32,10 @@ export interface Job {
   type: string;
   description: string;
   requirements: string[];
+  ageRequirement?: {
+    minAge: number;
+    maxAge: number;
+  };
   status: string;
   postedBy: string;
   createdAt: string;
@@ -52,6 +56,7 @@ export interface Application {
   applicantName: string;
   email: string;
   phone: string;
+  age: number;
   resumeUrl: string;
   coverLetter?: string;
   status: "pending" | "accepted" | "rejected";
@@ -236,15 +241,23 @@ export const fetchCareersAdmin = async (token: string, params?: string): Promise
   return res.json();
 };
 
-export const createJob = async (data: Partial<Job>, token: string): Promise<Job> => {
+type JobPayload = Omit<Partial<Job>, "ageRequirement"> & { ageRequirement?: Job["ageRequirement"] | null };
+
+export const createJob = async (data: JobPayload, token: string): Promise<Job> => {
   const res = await authFetch(`${API_URL}/api/careers`, token, { method: "POST", body: JSON.stringify(data) });
-  if (!res.ok) throw new Error("Failed to create job");
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || "Failed to create job");
+  }
   return res.json();
 };
 
-export const updateJob = async (id: string, data: Partial<Job>, token: string): Promise<Job> => {
+export const updateJob = async (id: string, data: JobPayload, token: string): Promise<Job> => {
   const res = await authFetch(`${API_URL}/api/careers/${id}`, token, { method: "PUT", body: JSON.stringify(data) });
-  if (!res.ok) throw new Error("Failed to update job");
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || "Failed to update job");
+  }
   return res.json();
 };
 
@@ -283,7 +296,7 @@ export const deleteUser = async (id: string, token: string): Promise<void> => {
 };
 
 export const submitApplication = async (
-  data: { jobId: string; applicantName: string; email: string; phone: string; resumeUrl: string; coverLetter?: string },
+  data: { jobId: string; applicantName: string; email: string; phone: string; age: number; resumeUrl: string; coverLetter?: string },
   token?: string
 ): Promise<Application> => {
   const headers: Record<string, string> = { "Content-Type": "application/json" };

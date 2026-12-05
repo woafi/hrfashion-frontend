@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, MapPin, Briefcase, Clock } from "lucide-react";
+import { ArrowRight, MapPin, Briefcase, Clock, UserRound } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface JobCardProps {
@@ -11,6 +11,10 @@ interface JobCardProps {
   location: string;
   type: string;
   description: string;
+  ageRequirement?: {
+    minAge: number;
+    maxAge: number;
+  };
 }
 
 const TYPE_COLORS: Record<string, string> = {
@@ -27,6 +31,7 @@ export function JobCard({
   location,
   type,
   description,
+  ageRequirement,
 }: JobCardProps) {
   return (
     <motion.div
@@ -62,6 +67,11 @@ export function JobCard({
         <span className="flex items-center gap-1">
           <Clock className="w-3 h-3" /> Active
         </span>
+        {ageRequirement && (
+          <span className="flex items-center gap-1">
+            <UserRound className="w-3 h-3 text-accent" /> Age {ageRequirement.minAge}–{ageRequirement.maxAge}
+          </span>
+        )}
       </div>
       
       <p className="text-sm text-muted mb-8 line-clamp-3 flex-1 leading-relaxed">

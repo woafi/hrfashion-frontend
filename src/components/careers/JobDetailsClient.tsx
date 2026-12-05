@@ -98,6 +98,12 @@ export function JobDetailsClient({ job }: { job: Job }) {
                 </motion.div>
               ))}
             </div>
+            {job.ageRequirement && (
+              <div className="mb-10 rounded-lg bg-background border border-card-border p-4 text-sm">
+                <p className="text-xs uppercase tracking-widest font-medium text-muted mb-1">Age Requirement</p>
+                <p>Applicants must be between {job.ageRequirement.minAge} and {job.ageRequirement.maxAge} years old.</p>
+              </div>
+            )}
           </div>
           
           <div className="flex items-center gap-2 text-xs text-muted uppercase tracking-widest mt-12 pt-8 border-t border-card-border">

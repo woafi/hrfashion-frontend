@@ -29,6 +29,7 @@ export function ApplyModal({ jobId, jobTitle, isOpen, onClose }: ApplyModalProps
     applicantName: "",
     email: "",
     phone: "",
+    age: "",
     resumeUrl: "",
     coverLetter: ""
   });
@@ -97,7 +98,7 @@ export function ApplyModal({ jobId, jobTitle, isOpen, onClose }: ApplyModalProps
   const applyMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
       const token = await getToken();
-      return submitApplication({ jobId, ...data }, token ?? undefined);
+      return submitApplication({ jobId, ...data, age: Number(data.age) }, token ?? undefined);
     },
     onSuccess: (data) => {
       toast.success("Application submitted successfully!");
@@ -115,6 +116,11 @@ export function ApplyModal({ jobId, jobTitle, isOpen, onClose }: ApplyModalProps
     e.preventDefault();
     if (!formData.resumeUrl) {
       toast.error("Please upload your resume before submitting.");
+      return;
+    }
+    const age = Number(formData.age);
+    if (!Number.isInteger(age) || age <= 0) {
+      toast.error("Please enter a valid positive whole-number age.");
       return;
     }
     applyMutation.mutate(formData);
@@ -201,6 +207,18 @@ export function ApplyModal({ jobId, jobTitle, isOpen, onClose }: ApplyModalProps
                       type="tel"
                       value={formData.phone}
                       onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full px-4 py-3 bg-card border border-card-border rounded-sm text-sm focus:outline-none focus:border-foreground"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs uppercase tracking-widest font-medium">Age *</label>
+                    <input
+                      required
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={formData.age}
+                      onChange={e => setFormData({ ...formData, age: e.target.value })}
                       className="w-full px-4 py-3 bg-card border border-card-border rounded-sm text-sm focus:outline-none focus:border-foreground"
                     />
                   </div>
